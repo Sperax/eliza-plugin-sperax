@@ -16,6 +16,34 @@ import { SperaxService } from '../services/SperaxService';
 import type { CollateralToken } from '../types';
 import { COLLATERAL_TOKENS } from '../types';
 
+const DEFAULT_MAX_TX_AMOUNT = 1000;
+
+/**
+ * Extract the first decimal number from a message as an exact string
+ * (no float round-trip) truncated to the token's precision.
+ * Returns null for missing, zero or malformed amounts.
+ */
+export function parseAmountText(text: string, decimals: number): { text: string; units: bigint } | null {
+  const match = text.match(/(\d+)(?:\.(\d+))?/);
+  if (!match) return null;
+  const whole = match[1];
+  const frac = (match[2] ?? '').slice(0, decimals);
+  const normalized = frac ? `${whole}.${frac}` : whole;
+  const units = parseUnits(normalized, decimals);
+  if (units === 0n) return null;
+  return { text: normalized, units };
+}
+
+/**
+ * Per-transaction cap. Chat messages can trigger transfers from the agent
+ * wallet, so a bounded amount limits the damage of a manipulated prompt.
+ */
+export function getMaxTxAmount(runtime: IAgentRuntime): number {
+  const raw = runtime.getSetting?.('SPERAX_MAX_TX_AMOUNT');
+  const parsed = typeof raw === 'string' || typeof raw === 'number' ? Number(raw) : NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_MAX_TX_AMOUNT;
+}
+
 // Helper to safely call callback
 const safeCallback = async (callback: HandlerCallback | undefined, data: Parameters<HandlerCallback>[0]) => {
   if (callback) await callback(data);
@@ -229,7 +257,7 @@ export const getProtocolInfoAction: Action = {
   validate: async (runtime: IAgentRuntime, message: Memory): Promise<boolean> => {
     const text = message.content.text?.toLowerCase() || '';
     return (
-      (text.includes('sperax') && (text.includes('info') || text.includes('stats') || text.includes('protocol'))) ||
+      (text.includes('sperax') && (text.includes('info') || text.includes('stats') || text.includes('protocol') || text.includes('tvl'))) ||
       (text.includes('usds') && (text.includes('apy') || text.includes('yield') || text.includes('tvl'))) ||
       text.includes('collateral ratio')
     );
@@ -351,8 +379,8 @@ export const mintUSDsAction: Action = {
       const text = message.content.text || '';
       
       // Parse amount and collateral type
-      const amountMatch = text.match(/(\d+(?:\.\d+)?)/);  
-      const amount = amountMatch ? parseFloat(amountMatch[1]) : null;
+      const parsedAmount = parseAmountText(text, 6); // USDC/USDT have 6 decimals
+      const amount = parsedAmount ? parsedAmount.text : null;
       
       let collateral: CollateralToken = 'USDC';
       if (text.toLowerCase().includes('usdt')) collateral = 'USDT';
@@ -366,10 +394,17 @@ export const mintUSDsAction: Action = {
         return { success: false, error: 'No amount specified' };
       }
 
+      const maxAmount = getMaxTxAmount(runtime);
+      if (Number(amount) > maxAmount) {
+        const msg = `Amount ${amount} exceeds the per-transaction limit of ${maxAmount}. Raise SPERAX_MAX_TX_AMOUNT to allow larger transactions.`;
+        await safeCallback(callback, { text: msg, action: 'SPERAX_MINT_USDS' });
+        return { success: false, error: msg };
+      }
+
       const result = await service.mintUSDs({
         collateral,
-        amount: parseUnits(amount.toString(), 6), // USDC/USDT have 6 decimals
-        minUSDsAmount: parseUnits((amount * 0.99).toString(), 18), // 1% slippage
+        amount: parsedAmount!.units,
+        minUSDsAmount: (parsedAmount!.units * 10n ** 12n * 99n) / 100n, // 1% slippage, scaled 6 -> 18 decimals
         deadline: Math.floor(Date.now() / 1000) + 3600, // 1 hour
       });
 
@@ -446,8 +481,8 @@ export const redeemUSDsAction: Action = {
 
       const text = message.content.text || '';
       
-      const amountMatch = text.match(/(\d+(?:\.\d+)?)/);  
-      const amount = amountMatch ? parseFloat(amountMatch[1]) : null;
+      const parsedAmount = parseAmountText(text, 18);
+      const amount = parsedAmount ? parsedAmount.text : null;
       
       let collateral: CollateralToken = 'USDC';
       if (text.toLowerCase().includes('usdt')) collateral = 'USDT';
@@ -461,12 +496,19 @@ export const redeemUSDsAction: Action = {
         return { success: false, error: 'No amount specified' };
       }
 
+      const maxAmount = getMaxTxAmount(runtime);
+      if (Number(amount) > maxAmount) {
+        const msg = `Amount ${amount} exceeds the per-transaction limit of ${maxAmount}. Raise SPERAX_MAX_TX_AMOUNT to allow larger transactions.`;
+        await safeCallback(callback, { text: msg, action: 'SPERAX_REDEEM_USDS' });
+        return { success: false, error: msg };
+      }
+
       // Get quote first
-      const quote = await service.getRedeemQuote(collateral, parseUnits(amount.toString(), 18));
+      const quote = await service.getRedeemQuote(collateral, parsedAmount!.units);
       
       const result = await service.redeemUSDs({
         collateral,
-        usdsAmount: parseUnits(amount.toString(), 18),
+        usdsAmount: parsedAmount!.units,
         minCollateralAmount: quote.collateralAmount * 99n / 100n, // 1% slippage
         deadline: Math.floor(Date.now() / 1000) + 3600,
       });

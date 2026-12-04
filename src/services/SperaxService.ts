@@ -52,6 +52,19 @@ const ERC20_ABI = [
   { name: 'decimals', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint8' }] },
 ] as const;
 
+/**
+ * waitForTransactionReceipt resolves for reverted transactions too, so every
+ * receipt must be checked before a transaction is reported as successful.
+ */
+function assertConfirmed(receipt: { status: string }, label: string): void {
+  if (receipt.status !== 'success') {
+    throw new Error(`${label} transaction reverted on-chain`);
+  }
+}
+
+/** All supported collateral tokens use 6 decimals; USDs uses 18. */
+const COLLATERAL_TO_USDS_SCALE = 10n ** 12n;
+
 export class SperaxService extends Service {
   static serviceType = 'sperax';
   capabilityDescription = 'Provides interaction with Sperax Protocol (USDs stablecoin, SPA governance) on Arbitrum';
@@ -212,7 +225,10 @@ export class SperaxService extends Service {
     return {
       totalSupply,
       formattedTotalSupply: formatUnits(totalSupply, 18),
-      collateralRatio: totalCollateral > 0n ? ((totalCollateral * 100n) / totalSupply).toString() + '%' : '100%',
+      collateralRatio:
+        totalSupply > 0n
+          ? ((totalCollateral * COLLATERAL_TO_USDS_SCALE * 100n) / totalSupply).toString() + '%'
+          : 'n/a',
       currentAPY: '~25%', // This would ideally be fetched from a yield oracle
       rebaseFrequency: '~24 hours',
       collateralBreakdown: collateralBalances.map(({ name, balance }) => ({
@@ -245,7 +261,8 @@ export class SperaxService extends Service {
         args: [SPERAX_CONTRACTS.Vault, params.amount],
       });
       
-      await this.publicClient!.waitForTransactionReceipt({ hash: approveHash });
+      const approveReceipt = await this.publicClient!.waitForTransactionReceipt({ hash: approveHash });
+      assertConfirmed(approveReceipt, 'Collateral approval');
       
       // Mint USDs
       const mintHash = await this.walletClient.writeContract({
@@ -258,6 +275,7 @@ export class SperaxService extends Service {
       });
       
       const receipt = await this.publicClient!.waitForTransactionReceipt({ hash: mintHash });
+      assertConfirmed(receipt, 'Mint');
       
       return {
         success: true,
@@ -292,6 +310,7 @@ export class SperaxService extends Service {
       });
       
       const receipt = await this.publicClient!.waitForTransactionReceipt({ hash: redeemHash });
+      assertConfirmed(receipt, 'Redeem');
       
       return {
         success: true,
@@ -324,6 +343,7 @@ export class SperaxService extends Service {
       });
       
       const receipt = await this.publicClient!.waitForTransactionReceipt({ hash });
+      assertConfirmed(receipt, 'Rebase opt-in');
       
       return {
         success: true,

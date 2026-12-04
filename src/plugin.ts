@@ -71,11 +71,12 @@ export const speraxPlugin: Plugin = {
       });
 
       logger.info('Sperax plugin configuration validated');
-      logger.info(`RPC: ${validatedConfig.ARBITRUM_RPC_URL}`);
+      // RPC URLs commonly embed API keys in the path or query, so log the host only.
+      logger.info(`RPC host: ${new URL(validatedConfig.ARBITRUM_RPC_URL).host}`);
       logger.info(`Wallet: ${validatedConfig.SPERAX_PRIVATE_KEY ? 'Configured' : 'Read-only mode'}`);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        logger.warn(`Sperax plugin config validation warnings: ${JSON.stringify(error.errors)}`);
+        logger.warn(`Sperax plugin config validation warnings: ${JSON.stringify(error.issues)}`);
       }
     }
 
