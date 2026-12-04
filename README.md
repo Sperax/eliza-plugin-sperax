@@ -124,4 +124,4 @@ MIT
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=nirholas/plugin-sperax&type=Date)](https://star-history.com/#nirholas/plugin-sperax&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Sperax/eliza-plugin-sperax&type=Date)](https://star-history.com/#Sperax/eliza-plugin-sperax&Date)

@@ -4,13 +4,13 @@ type: software
 title: "plugin-sperax"
 abstract: "Crypto plugin for ElizaOS Plugin Registry"
 authors:
-  - alias: nirholas
-    name: nirholas
-repository-code: "https://github.com/nirholas/plugin-sperax"
-url: "https://github.com/nirholas/plugin-sperax"
+  - alias: Sperax
+    name: Sperax
+repository-code: "https://github.com/Sperax/eliza-plugin-sperax"
+url: "https://github.com/Sperax/eliza-plugin-sperax"
 license: MIT
 version: "1.0.0"
 date-released: "2026-02-11"
 keywords:
   - open-source
-  - nirholas
+  - sperax

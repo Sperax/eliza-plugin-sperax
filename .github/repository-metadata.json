@@ -2,11 +2,11 @@
     "name": "plugin-sperax",
     "description": "Crypto plugin for ElizaOS Plugin Registry",
     "version": "1.0.0",
-    "publisher": "nirholas",
-    "repository": "https://github.com/nirholas/plugin-sperax",
+    "publisher": "Sperax",
+    "repository": "https://github.com/Sperax/eliza-plugin-sperax",
     "language": "TypeScript",
     "topics": [
-        "nirholas",
+        "sperax",
         "open-source",
         "sperax",
         "plugin"

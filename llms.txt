@@ -4,6 +4,6 @@
 
 ## Links
 
-- Repository: https://github.com/nirholas/plugin-sperax
-- Author: https://github.com/nirholas
-- Full documentation: https://raw.githubusercontent.com/nirholas/plugin-sperax/main/llms-full.txt
+- Repository: https://github.com/Sperax/eliza-plugin-sperax
+- Author: https://github.com/Sperax
+- Full documentation: https://raw.githubusercontent.com/Sperax/eliza-plugin-sperax/main/llms-full.txt

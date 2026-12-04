@@ -8,10 +8,10 @@ plugin-sperax is an open-source project by nirholas. Crypto plugin for ElizaOS P
 
 ## Repository
 
-- URL: https://github.com/nirholas/plugin-sperax
+- URL: https://github.com/Sperax/eliza-plugin-sperax
 - Language: TypeScript
 - License: MIT
-- Author: nirholas
+- Author: Sperax
 
 ## Contributing
 
