@@ -43,17 +43,17 @@
   },
   "dependencies": {
     "viem": "^2.21.0",
-    "zod": "^3.23.0"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "@elizaos/core": "^1.0.0"
   },
   "devDependencies": {
-    "@elizaos/core": "^1.0.0",
+    "@elizaos/core": "^1.7.2",
     "@types/node": "^20.0.0",
     "tsup": "^8.0.0",
     "typescript": "^5.0.0",
-    "vitest": "^1.6.0"
+    "vitest": "^4.1.0"
   },
   "agentConfig": {
     "pluginType": "elizaos:plugin:1.0.0",
@@ -71,5 +71,9 @@
         "secret": true
       }
     }
+  },
+  "overrides": {
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.10"
   }
 }
