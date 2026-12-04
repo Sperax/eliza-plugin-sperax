@@ -2,7 +2,7 @@
  * Tests for Sperax Actions
  */
 
-import { describe, it, expect, beforeEach, mock } from 'bun:test';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   getUSDsBalanceAction,
   getSPABalanceAction,
@@ -13,7 +13,7 @@ import {
 } from '../actions';
 
 // Mock @elizaos/core
-mock.module('@elizaos/core', () => ({
+vi.mock('@elizaos/core', () => ({
   logger: {
     info: () => {},
     warn: () => {},
@@ -24,7 +24,7 @@ mock.module('@elizaos/core', () => ({
 
 // Mock SperaxService
 const mockService = {
-  getUSDsBalance: mock(() =>
+  getUSDsBalance: vi.fn(() =>
     Promise.resolve({
       balance: BigInt('1000000000000000000000'),
       formattedBalance: '1000.0',
@@ -32,7 +32,7 @@ const mockService = {
       estimatedYield24h: '0.6849',
     })
   ),
-  getSPABalance: mock(() =>
+  getSPABalance: vi.fn(() =>
     Promise.resolve({
       spaBalance: BigInt('5000000000000000000000'),
       formattedSpaBalance: '5000.0',
@@ -42,7 +42,7 @@ const mockService = {
       lockEndTime: 1735689600,
     })
   ),
-  getProtocolInfo: mock(() =>
+  getProtocolInfo: vi.fn(() =>
     Promise.resolve({
       totalSupply: BigInt('50000000000000000000000000'),
       formattedTotalSupply: '50000000',
@@ -52,33 +52,33 @@ const mockService = {
       collateralBreakdown: [],
     })
   ),
-  mintUSDs: mock(() =>
+  mintUSDs: vi.fn(() =>
     Promise.resolve({
       success: true,
       txHash: '0x' + '1'.repeat(64),
       gasUsed: BigInt(150000),
     })
   ),
-  redeemUSDs: mock(() =>
+  redeemUSDs: vi.fn(() =>
     Promise.resolve({
       success: true,
       txHash: '0x' + '2'.repeat(64),
       gasUsed: BigInt(120000),
     })
   ),
-  enableAutoYield: mock(() =>
+  enableAutoYield: vi.fn(() =>
     Promise.resolve({
       success: true,
       txHash: '0x' + '3'.repeat(64),
       gasUsed: BigInt(80000),
     })
   ),
-  getWalletAddress: mock(() => '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD95'),
+  getWalletAddress: vi.fn(() => '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD95'),
 };
 
 const createMockRuntime = (service = mockService) => ({
-  getService: mock(() => service),
-  getSetting: mock((key: string) => {
+  getService: vi.fn(() => service),
+  getSetting: vi.fn((key: string) => {
     if (key === 'SPERAX_PRIVATE_KEY') return '0x' + '1'.repeat(64);
     return undefined;
   }),
@@ -90,7 +90,7 @@ const createMockMessage = (text: string) => ({
   roomId: 'room-456',
 });
 
-const createMockCallback = () => mock(() => Promise.resolve());
+const createMockCallback = () => vi.fn(() => Promise.resolve());
 
 describe('getUSDsBalanceAction', () => {
   beforeEach(() => {
@@ -163,7 +163,7 @@ describe('getUSDsBalanceAction', () => {
     });
 
     it('should handle missing service', async () => {
-      const runtime = { getService: mock(() => null) };
+      const runtime = { getService: vi.fn(() => null) };
       const message = createMockMessage('check usds balance');
       const callback = createMockCallback();
 

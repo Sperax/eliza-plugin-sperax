@@ -2,11 +2,11 @@
  * Tests for Sperax Providers
  */
 
-import { describe, it, expect, beforeEach, mock } from 'bun:test';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { speraxPortfolioProvider, speraxProtocolProvider, speraxProviders } from '../providers';
 
 // Mock @elizaos/core
-mock.module('@elizaos/core', () => ({
+vi.mock('@elizaos/core', () => ({
   logger: {
     info: () => {},
     warn: () => {},
@@ -17,7 +17,7 @@ mock.module('@elizaos/core', () => ({
 
 // Mock SperaxService
 const mockService = {
-  getUSDsBalance: mock(() =>
+  getUSDsBalance: vi.fn(() =>
     Promise.resolve({
       balance: BigInt('1000000000000000000000'),
       formattedBalance: '1000.0',
@@ -25,7 +25,7 @@ const mockService = {
       estimatedYield24h: '0.6849',
     })
   ),
-  getSPABalance: mock(() =>
+  getSPABalance: vi.fn(() =>
     Promise.resolve({
       spaBalance: BigInt('5000000000000000000000'),
       formattedSpaBalance: '5000.0',
@@ -35,7 +35,7 @@ const mockService = {
       lockEndTime: 1735689600,
     })
   ),
-  getProtocolInfo: mock(() =>
+  getProtocolInfo: vi.fn(() =>
     Promise.resolve({
       totalSupply: BigInt('50000000000000000000000000'),
       formattedTotalSupply: '50000000',
@@ -45,11 +45,11 @@ const mockService = {
       collateralBreakdown: [],
     })
   ),
-  getWalletAddress: mock(() => '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD95'),
+  getWalletAddress: vi.fn(() => '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD95'),
 };
 
 const createMockRuntime = (service: any = mockService) => ({
-  getService: mock(() => service),
+  getService: vi.fn(() => service),
 });
 
 describe('speraxPortfolioProvider', () => {
@@ -85,7 +85,7 @@ describe('speraxPortfolioProvider', () => {
     });
 
     it('should handle missing service', async () => {
-      const runtime = { getService: mock(() => null) };
+      const runtime = { getService: vi.fn(() => null) };
       
       const result = await speraxPortfolioProvider.get(
         runtime as any,
@@ -99,7 +99,7 @@ describe('speraxPortfolioProvider', () => {
     it('should handle missing wallet', async () => {
       const noWalletService = {
         ...mockService,
-        getWalletAddress: mock(() => undefined),
+        getWalletAddress: vi.fn(() => undefined),
       };
       const runtime = createMockRuntime(noWalletService);
       
@@ -115,9 +115,9 @@ describe('speraxPortfolioProvider', () => {
 
     it('should handle service errors gracefully', async () => {
       const errorService = {
-        getWalletAddress: mock(() => '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD95'),
-        getUSDsBalance: mock(() => Promise.reject(new Error('RPC error'))),
-        getSPABalance: mock(() => Promise.reject(new Error('RPC error'))),
+        getWalletAddress: vi.fn(() => '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD95'),
+        getUSDsBalance: vi.fn(() => Promise.reject(new Error('RPC error'))),
+        getSPABalance: vi.fn(() => Promise.reject(new Error('RPC error'))),
       };
       const runtime = createMockRuntime(errorService);
       
@@ -163,7 +163,7 @@ describe('speraxProtocolProvider', () => {
     });
 
     it('should handle missing service', async () => {
-      const runtime = { getService: mock(() => null) };
+      const runtime = { getService: vi.fn(() => null) };
       
       const result = await speraxProtocolProvider.get(
         runtime as any,

@@ -2,7 +2,7 @@
  * Tests for Sperax Types
  */
 
-import { describe, it, expect } from 'bun:test';
+import { describe, it, expect } from 'vitest';
 import {
   SPERAX_CONTRACTS,
   COLLATERAL_TOKENS,

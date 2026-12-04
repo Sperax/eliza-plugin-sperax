@@ -2,16 +2,18 @@
  * Tests for SperaxService
  */
 
-import { describe, it, expect, beforeEach, mock, spyOn } from 'bun:test';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { SperaxService } from '../services/SperaxService';
 import { SPERAX_CONTRACTS, COLLATERAL_TOKENS } from '../types';
 
 // Mock viem
-const mockReadContract = mock(() => Promise.resolve(BigInt(0)));
-const mockWriteContract = mock(() => Promise.resolve('0x' + '1'.repeat(64)));
-const mockWaitForTransactionReceipt = mock(() => Promise.resolve({ status: 'success', gasUsed: BigInt(100000) }));
+const { mockReadContract, mockWriteContract, mockWaitForTransactionReceipt } = vi.hoisted(() => ({
+  mockReadContract: vi.fn((..._args: any[]) => Promise.resolve(BigInt(0))),
+  mockWriteContract: vi.fn((..._args: any[]) => Promise.resolve('0x' + '1'.repeat(64))),
+  mockWaitForTransactionReceipt: vi.fn((..._args: any[]) => Promise.resolve({ status: 'success', gasUsed: BigInt(100000) })),
+}));
 
-mock.module('viem', () => ({
+vi.mock('viem', () => ({
   createPublicClient: () => ({
     readContract: mockReadContract,
   }),
@@ -23,18 +25,18 @@ mock.module('viem', () => ({
   parseUnits: (value: string, decimals: number) => BigInt(Math.floor(Number(value) * Math.pow(10, decimals))),
 }));
 
-mock.module('viem/chains', () => ({
+vi.mock('viem/chains', () => ({
   arbitrum: { id: 42161, name: 'Arbitrum One' },
 }));
 
-mock.module('viem/accounts', () => ({
+vi.mock('viem/accounts', () => ({
   privateKeyToAccount: (key: string) => ({
     address: '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD95',
   }),
 }));
 
 // Mock @elizaos/core
-mock.module('@elizaos/core', () => ({
+vi.mock('@elizaos/core', () => ({
   Service: class Service {
     static serviceType = 'base';
   },
@@ -53,7 +55,7 @@ describe('SperaxService', () => {
   beforeEach(() => {
     service = new SperaxService();
     mockRuntime = {
-      getSetting: mock((key: string) => {
+      getSetting: vi.fn((key: string) => {
         if (key === 'ARBITRUM_RPC_URL') return 'https://arb1.arbitrum.io/rpc';
         if (key === 'SPERAX_PRIVATE_KEY') return '0x' + '1'.repeat(64);
         return undefined;
@@ -78,14 +80,14 @@ describe('SperaxService', () => {
 
     it('should initialize in read-only mode without private key', async () => {
       const readOnlyRuntime = {
-        getSetting: mock((key: string) => {
+        getSetting: vi.fn((key: string) => {
           if (key === 'ARBITRUM_RPC_URL') return 'https://arb1.arbitrum.io/rpc';
           return undefined;
         }),
       };
       
       await service.initialize(readOnlyRuntime);
-      expect(service.getWalletAddress()).toBeUndefined();
+      expect(service.getWalletAddress()).toBeNull();
     });
   });
 
@@ -161,12 +163,12 @@ describe('SperaxService', () => {
       expect(address).toMatch(/^0x[a-fA-F0-9]{40}$/);
     });
 
-    it('should return undefined when no private key', async () => {
+    it('should return null when no private key', async () => {
       const readOnlyRuntime = {
-        getSetting: mock(() => undefined),
+        getSetting: vi.fn(() => undefined),
       };
       await service.initialize(readOnlyRuntime);
-      expect(service.getWalletAddress()).toBeUndefined();
+      expect(service.getWalletAddress()).toBeNull();
     });
   });
 });

@@ -2,11 +2,14 @@
  * Tests for Sperax Plugin
  */
 
-import { describe, it, expect, mock } from 'bun:test';
+import { describe, it, expect, vi } from 'vitest';
 import { speraxPlugin } from '../plugin';
 
 // Mock @elizaos/core
-mock.module('@elizaos/core', () => ({
+vi.mock('@elizaos/core', () => ({
+  Service: class Service {
+    static serviceType = 'base';
+  },
   logger: {
     info: () => {},
     warn: () => {},
@@ -86,7 +89,7 @@ describe('speraxPlugin', () => {
 
     it('should include auto-yield action', () => {
       const actionNames = speraxPlugin.actions!.map((a: any) => a.name);
-      expect(actionNames).toContain('SPERAX_ENABLE_AUTO_YIELD');
+      expect(actionNames).toContain('SPERAX_OPT_IN_REBASE');
     });
 
     it('should include protocol info action', () => {
