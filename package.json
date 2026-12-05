@@ -51,7 +51,7 @@
   "devDependencies": {
     "@elizaos/core": "^1.7.2",
     "@types/node": "^20.0.0",
-    "tsup": "^8.0.0",
+    "tsup": "^9.0.0",
     "typescript": "^5.0.0",
     "vitest": "^4.1.0"
   },
