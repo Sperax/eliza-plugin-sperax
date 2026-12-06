@@ -52,7 +52,7 @@
     "@elizaos/core": "^1.7.2",
     "@types/node": "^26.6.11",
     "tsup": "^8.0.0",
-    "typescript": "^5.0.0",
+    "typescript": "^7.0.2",
     "vitest": "^4.1.0"
   },
   "agentConfig": {
