@@ -12,9 +12,9 @@ import type {
   State,
 } from '@elizaos/core';
 import { parseUnits, formatUnits } from 'viem';
-import { SperaxService } from '../services/SperaxService';
-import type { CollateralToken } from '../types';
-import { COLLATERAL_TOKENS } from '../types';
+import { SperaxService } from '../services/SperaxService.js';
+import type { CollateralToken } from '../types/index.js';
+import { COLLATERAL_TOKENS } from '../types/index.js';
 
 const DEFAULT_MAX_TX_AMOUNT = 1000;
 

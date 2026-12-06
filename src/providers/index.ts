@@ -9,7 +9,7 @@ import type {
   Memory,
   State,
 } from '@elizaos/core';
-import { SperaxService } from '../services/SperaxService';
+import { SperaxService } from '../services/SperaxService.js';
 
 /**
  * Sperax Portfolio Provider

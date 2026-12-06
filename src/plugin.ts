@@ -16,9 +16,9 @@ import { logger } from '@elizaos/core';
 import { z } from 'zod';
 
 // Import components
-import { SperaxService } from './services/SperaxService';
-import { speraxActions } from './actions';
-import { speraxProviders } from './providers';
+import { SperaxService } from './services/SperaxService.js';
+import { speraxActions } from './actions/index.js';
+import { speraxProviders } from './providers/index.js';
 
 /**
  * Configuration schema for the Sperax plugin
@@ -53,8 +53,8 @@ export const speraxPlugin: Plugin = {
 
   // Configuration mapping
   config: {
-    ARBITRUM_RPC_URL: process.env.ARBITRUM_RPC_URL,
-    SPERAX_PRIVATE_KEY: process.env.SPERAX_PRIVATE_KEY,
+    ARBITRUM_RPC_URL: process.env.ARBITRUM_RPC_URL ?? null,
+    SPERAX_PRIVATE_KEY: process.env.SPERAX_PRIVATE_KEY ?? null,
   },
 
   /**
@@ -94,16 +94,13 @@ export const speraxPlugin: Plugin = {
 
   // Event handlers (optional)
   events: {},
-
-  // Routes (optional - for custom API endpoints)
-  routes: [],
 };
 
 // Default export
 export default speraxPlugin;
 
 // Named exports for external use
-export { SperaxService } from './services/SperaxService';
-export { speraxActions } from './actions';
-export { speraxProviders } from './providers';
-export * from './types';
+export { SperaxService } from './services/SperaxService.js';
+export { speraxActions } from './actions/index.js';
+export { speraxProviders } from './providers/index.js';
+export * from './types/index.js';

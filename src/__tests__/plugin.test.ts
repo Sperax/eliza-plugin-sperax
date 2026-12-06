@@ -121,13 +121,6 @@ describe('speraxPlugin', () => {
       expect(speraxPlugin.events).toBeDefined();
     });
   });
-
-  describe('routes', () => {
-    it('should have routes property', () => {
-      expect(speraxPlugin.routes).toBeDefined();
-      expect(Array.isArray(speraxPlugin.routes)).toBe(true);
-    });
-  });
 });
 
 describe('Plugin Exports', () => {

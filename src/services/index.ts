@@ -1,1 +1,1 @@
-export { SperaxService, default } from './SperaxService';
+export { SperaxService, default } from './SperaxService.js';

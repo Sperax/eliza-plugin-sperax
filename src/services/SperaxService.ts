@@ -19,7 +19,7 @@ import {
   type SperaxTxResult,
   type RebaseInfo,
   type SperaxPluginConfig,
-} from '../types';
+} from '../types/index.js';
 
 // ABIs (simplified for key functions)
 const USDS_ABI = [
