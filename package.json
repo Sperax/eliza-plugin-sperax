@@ -54,7 +54,7 @@
     "@types/node": "^26.6.11",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.0"
+    "vitest": "^5.1.2"
   },
   "agentConfig": {
     "pluginType": "elizaos:plugin:1.0.0",
