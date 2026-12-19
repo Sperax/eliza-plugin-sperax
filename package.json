@@ -43,7 +43,7 @@
     "url": "https://github.com/elizaos-plugins/plugin-sperax"
   },
   "dependencies": {
-    "viem": "^2.21.0",
+    "viem": "^2.58.13",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
@@ -51,7 +51,7 @@
   },
   "devDependencies": {
     "@elizaos/core": "^2.0.5",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
